@@ -1,0 +1,13 @@
+brightness,equalize,detected_of_100
+0.2,True,99
+0.2,False,51
+0.35,True,99
+0.35,False,95
+0.5,True,99
+0.5,False,97
+1.0,True,98
+1.0,False,97
+1.5,True,98
+1.5,False,96
+2.0,True,96
+2.0,False,88

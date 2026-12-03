@@ -1,0 +1,5 @@
+preset,scale_factor,min_neighbors,min_size,faces_detected,of_faces,detection_rate,det_ci_low,det_ci_high,false_alarm_images,of_nonfaces,false_alarm_rate,fa_ci_low,fa_ci_high
+Balanced,1.1,5,40,98,100,0.98,0.93,0.994,0,100,0.0,0.0,0.037
+Sensitive,1.05,3,24,99,100,0.99,0.946,0.998,3,100,0.03,0.01,0.085
+Strict,1.2,8,60,94,100,0.94,0.875,0.972,0,100,0.0,0.0,0.037
+Original 11-line script,1.3,4,1,95,100,0.95,0.888,0.978,0,100,0.0,0.0,0.037
