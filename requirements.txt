@@ -1,0 +1,5 @@
+streamlit>=1.41,<2
+opencv-python-headless>=4.8
+numpy>=1.26
+pillow>=10
+pandas>=2.0
