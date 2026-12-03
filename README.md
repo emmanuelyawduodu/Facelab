@@ -2,9 +2,9 @@
 
 ![FaceLab preview](assets/preview.png)
 
-**Live demo:** [your-app.streamlit.app](https://your-app.streamlit.app) &nbsp;|&nbsp; ![tests](https://github.com/emmanuelyawduodu/YOUR-REPO-NAME/actions/workflows/ci.yml/badge.svg)
+**Live demo:** [facelab-ai.streamlit.app](https://facelab-ai.streamlit.app) &nbsp;|&nbsp; [![tests](https://github.com/emmanuelyawduodu/Facelab/actions/workflows/ci.yml/badge.svg)](https://github.com/emmanuelyawduodu/Facelab/actions/workflows/ci.yml)
 
-FaceLab turns an 11-line OpenCV script into a tested, documented app. Upload a photo, use your camera or try the sample, tune the detector, hide faces with a privacy blur, stress-test it with rotation, lighting, blur and noise, and export the results. **It detects where faces are. It never identifies anyone.**
+FaceLab turns an 11-line OpenCV script into a tested, documented app. Upload a photo, use your camera or try the sample, tune the detector, hide faces with a privacy blur, test its robustness with, lighting, blur and noise, and export the results. **It detects where faces are. cannot identify anyone.**
 
 ## Why this project
 The original script drew boxes around faces with fixed settings and crashed on a bad path. This version asks the questions an engineer should ask: *How well does it work? When does it fail? What settings help?* The answers are measured in `results/` and reproducible with one command.
@@ -93,7 +93,7 @@ Push the repository to GitHub, create the app at [share.streamlit.io](https://sh
 ## Credits
 - Started from the "11 line face recognition" OpenCV demo (tutorial at itsaihub.com). This project is a rewrite and extension; see `NOTICE.md`.
 - Face cascade: OpenCV Haar cascade (`haarcascade_frontalface_default.xml`).
-- Sample image: astronaut photo of Eileen Collins from NASA (public domain), via scikit-image.
+- Sample image: astronaut photo of Eileen Collin from NASA (public domain), via scikit-image.
 - Benchmark data: Labeled Faces in the Wild subset shipped with scikit-image.
 
 Built by **Emmanuel Duodu** ([@emmanuelyawduodu](https://github.com/emmanuelyawduodu)).
