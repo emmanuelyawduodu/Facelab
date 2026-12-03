@@ -1,5 +1,5 @@
-"""FaceLab | Face Detection Studio - built by Emmanuel Duodu.
-Upload a photo, use your camera or try the sample. Tune the detector, switch visual styles (including privacy blur),
+"""FaceLab | Face-finding studio - built by Emmanuel Duodu.
+Upload a photo, use your camera or try the sample. Tune the algorithm, switch visual styles (including privacy blur),
 stress-test it with rotation / light / blur / noise, and export results as PNG, JSON or CSV.
 Images are processed in memory and are not stored.
 """
@@ -17,32 +17,44 @@ from facelab import degrade
 ROOT = pathlib.Path(__file__).resolve().parent
 st.set_page_config(page_title="FaceLab | Emmanuel Duodu", page_icon="\U0001F50D", layout="wide", initial_sidebar_state="expanded")
 
-st.markdown(
-    """
-    <style>
-      #MainMenu, footer{visibility:hidden}
-      [data-testid="stHeader"]{background:transparent}
-      .stApp{background:radial-gradient(1200px 500px at 15% -10%,#0e3a47 0%,#0b1220 45%,#080c16 100%)}
-      .block-container{padding-top:1.2rem;max-width:1280px}
-      .hero{padding:26px 30px;border-radius:18px;border:1px solid #1f3a46;
-            background:linear-gradient(120deg,rgba(34,211,238,.14),rgba(99,102,241,.10) 55%,rgba(15,23,42,.2))}
-      .hero h1{margin:0;font-size:2.3rem;letter-spacing:-.02em;color:#f1f5f9}
-      .hero h1 span{color:#22d3ee}
-      .hero p{margin:.35rem 0 0;color:#94a3b8;font-size:1.02rem}
-      .chip{display:inline-block;margin:10px 8px 0 0;padding:4px 11px;border-radius:999px;font-size:.78rem;
-            color:#67e8f9;border:1px solid #155e75;background:rgba(8,47,73,.45)}
-      [data-testid="stMetric"]{background:rgba(15,23,42,.75);border:1px solid #1e293b;border-radius:14px;padding:14px 16px}
-      [data-testid="stMetricLabel"]{color:#94a3b8}
-      [data-testid="stMetricValue"]{color:#f8fafc}
-      .stTabs [data-baseweb="tab-list"]{gap:6px}
-      .stTabs [data-baseweb="tab"]{background:rgba(15,23,42,.6);border-radius:10px 10px 0 0;padding:8px 16px}
-      .card{padding:16px 18px;border-radius:14px;border:1px solid #1e293b;background:rgba(15,23,42,.7)}
-      .foot{text-align:center;color:#64748b;font-size:.82rem;padding:22px 0 8px}
-      .foot b{color:#67e8f9}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+# ------------------------------------------------------------------ theme (light / dark toggle)
+dark = st.sidebar.toggle("Dark mode", value=True)
+
+DARK = dict(bg1="#0e3a47", bg2="#0b1220", bg3="#080c16", side="#0f172a", card="rgba(15,23,42,.75)",
+            border="#1e293b", text="#e2e8f0", sub="#94a3b8", head="#f1f5f9", accent="#22d3ee", chip="#67e8f9", chipbg="rgba(8,47,73,.45)", chipbd="#155e75")
+LIGHT = dict(bg1="#cffafe", bg2="#f1f5f9", bg3="#e2e8f0", side="#ffffff", card="rgba(255,255,255,.92)",
+             border="#cbd5e1", text="#0f172a", sub="#475569", head="#0f172a", accent="#0891b2", chip="#0e7490", chipbg="rgba(207,250,254,.7)", chipbd="#67e8f9")
+P = DARK if dark else LIGHT
+
+CSS = """
+<style>
+  #MainMenu, footer{visibility:hidden}
+  [data-testid="stHeader"]{background:transparent}
+  .stApp{background:radial-gradient(1200px 500px at 15% -10%,@bg1@ 0%,@bg2@ 45%,@bg3@ 100%)}
+  [data-testid="stSidebar"]{background:@side@}
+  .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp h1, .stApp h2, .stApp h3, .stApp h4{color:@text@}
+  [data-testid="stCaptionContainer"], [data-testid="stMetricLabel"]{color:@sub@}
+  [data-testid="stMetricValue"]{color:@head@}
+  .block-container{padding-top:1.2rem;max-width:1280px}
+  .hero{padding:26px 30px;border-radius:18px;border:1px solid @border@;
+        background:linear-gradient(120deg,@chipbg@,@card@)}
+  .hero h1{margin:0;font-size:2.3rem;letter-spacing:-.02em;color:@head@}
+  .hero h1 span{color:@accent@}
+  .hero p{margin:.35rem 0 0;color:@sub@;font-size:1.02rem}
+  .chip{display:inline-block;margin:10px 8px 0 0;padding:4px 11px;border-radius:999px;font-size:.78rem;
+        color:@chip@;border:1px solid @chipbd@;background:@chipbg@}
+  [data-testid="stMetric"]{background:@card@;border:1px solid @border@;border-radius:14px;padding:14px 16px}
+  .stTabs [data-baseweb="tab-list"]{gap:6px}
+  .stTabs [data-baseweb="tab"]{background:@card@;border-radius:10px 10px 0 0;padding:8px 16px}
+  [data-baseweb="select"] > div, [data-baseweb="input"] > div{background:@card@;color:@text@}
+  .card{padding:16px 18px;border-radius:14px;border:1px solid @border@;background:@card@}
+  .foot{text-align:center;color:@sub@;font-size:.82rem;padding:22px 0 8px}
+  .foot b{color:@chip@}
+</style>
+"""
+for k, v in P.items():
+    CSS = CSS.replace(f"@{k}@", v)
+st.markdown(CSS, unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -56,7 +68,7 @@ st.markdown(
     """
     <div class="hero">
       <h1>Face<span>Lab</span></h1>
-      <p>A face detection studio: tune the detector, stress-test it, and export the results. Detection only. It never identifies anyone.</p>
+      <p>A face-finding studio: tune the algorithm, stress-test it, and export the results. It only locates faces and never identifies anyone.</p>
       <span class="chip">OpenCV Haar cascade</span><span class="chip">Privacy blur</span>
       <span class="chip">Stress test</span><span class="chip">Reproducible benchmark</span>
     </div>
@@ -69,7 +81,7 @@ st.write("")
 with st.sidebar:
     st.markdown("### Image")
     source = st.radio("Source", ["Sample image", "Upload", "Camera"], label_visibility="collapsed")
-    st.markdown("### Detector")
+    st.markdown("### Algorithm")
     preset = st.selectbox("Preset", list(PRESETS), index=0, help="Balanced is a good start. Sensitive finds more faces but can add false alarms. Strict is the opposite.")
     base = PRESETS[preset]
     with st.expander("Advanced settings"):
@@ -117,7 +129,7 @@ with tab_studio:
         shown = annotate(img, res.faces, style, color, show_ids)
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Faces found", res.count)
-        c2.metric("Detection time", f"{res.elapsed_ms:.0f} ms")
+        c2.metric("Processing time", f"{res.elapsed_ms:.0f} ms")
         c3.metric("Image size", f"{res.width} x {res.height}")
         c4.metric("Largest face", f"{max((f.w for f in res.faces), default=0)} px")
         st.write("")
@@ -152,7 +164,7 @@ with tab_studio:
 
 # ------------------------------------------------------------------ stress test
 with tab_stress:
-    st.markdown("Degrade the current image and watch the detector cope. This shows where Haar cascades struggle.")
+    st.markdown("Degrade the current image and watch the algorithm cope. This shows where Haar cascades struggle.")
     if img is None:
         st.info("Load an image first.")
     else:
@@ -185,7 +197,7 @@ with tab_bench:
         t = pd.read_csv(pc)[["preset", "scale_factor", "min_neighbors", "min_size", "detection_rate", "false_alarm_rate"]]
         st.dataframe(t, use_container_width=True, hide_index=True)
     if png.exists():
-        st.markdown("#### Robustness (share of 100 faces still detected, with 95% intervals)")
+        st.markdown("#### Robustness (share of 100 faces still found, with 95% intervals)")
         st.image(str(png), use_container_width=True)
     if rb.exists():
         with st.expander("Raw robustness numbers"):
@@ -203,7 +215,7 @@ with tab_how:
         #### Pipeline
         1. **Load**: read the image, fix phone rotation (EXIF), convert to a standard colour format.
         2. **Prepare**: convert to grey, optionally even out the lighting (histogram equalization), shrink very large images for speed.
-        3. **Detect**: slide a window over the image at many sizes (an image pyramid). A trained cascade of simple Haar features rejects non-faces quickly and keeps what survives (Viola and Jones, 2001).
+        3. **Search**: slide a window over the image at many sizes (an image pyramid). A trained cascade of simple Haar features rejects non-faces quickly and keeps what survives (Viola and Jones, 2001).
         4. **Filter**: keep a box only if enough neighbouring windows agree (*min neighbors*) and it is bigger than *smallest face*.
         5. **Describe**: score each face, optionally count eyes in the upper part of the box, map boxes back to the original size.
         6. **Render and export**: draw boxes, blur or pixelate for privacy, and save PNG, JSON, CSV or face crops.
@@ -228,8 +240,8 @@ with tab_ethics:
 
         #### Known limits
         - Works best on **front-facing** faces in decent light. Tilted heads (about 20 degrees or more) are often missed, as the benchmark shows.
-        - Haar cascades are an older method. Modern deep-learning detectors are usually more accurate, especially on small, rotated or partly hidden faces.
-        - Detectors can perform differently across skin tones, ages and image conditions. Test on your own data before relying on any result.
+        - Haar cascades are an older method. Modern deep-learning models are usually more accurate, especially on small, rotated or partly hidden faces.
+        - Results can differ across skin tones, ages and image conditions. Test on your own data before relying on any result.
 
         #### Responsible use
         Only process photos you have the right to use. Use the privacy blur when sharing images of other people.
